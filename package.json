@@ -11,9 +11,10 @@
     "node": ">=22.0.0"
   },
   "scripts": {
-    "test": "node selftest.mjs && node test/auth-token.mjs",
+    "test": "node selftest.mjs && node test/auth-token.mjs && node --test test/bench.test.mjs",
     "test:chaos": "node test/chaos.mjs",
     "test:bridge": "node test/bridge-live.mjs",
+    "bench:bridge": "node tools/bench-bridge.mjs",
     "test:compat": "node tools/compat-matrix.mjs",
     "test:extension": "node test/extension.test.mjs"
   },
