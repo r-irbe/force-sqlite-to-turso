@@ -12,6 +12,7 @@
   },
   "scripts": {
     "test": "node selftest.mjs && node test/auth-token.mjs && node --test test/bench.test.mjs",
+    "test:contracts": "scripts/init-sparse-submodules.sh check && FORCE_SQLITE_VALIDATE_CONTRACTS=1 node --test --test-name-pattern='Offline schema' test/bench.test.mjs",
     "test:chaos": "node test/chaos.mjs",
     "test:bridge": "node test/bridge-live.mjs",
     "bench:bridge": "node tools/bench-bridge.mjs",

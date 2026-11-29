@@ -1006,11 +1006,14 @@ test('Iteration 2 regressions: server.env preservation without $ expansion, plan
   assert.equal(partialVarCmp.worst_slot_regression_pct, 0);
 });
 
-test('Offline schema & golden-vector validation (self-contained + lifecycle-guard-contracts when present)', () => {
-  const contractsRoot = '/home/radu/code/worktrees/lifecycle-guard-contracts';
+test('Offline schema & golden-vector validation against the pinned owner', (t) => {
+  const contractsRoot = path.join(REPO_ROOT, 'vendor', 'lifecycle-guard');
   const schemaPath = path.join(contractsRoot, 'schemas', 'bench-report.v1.json');
   const vectorsRoot = path.join(contractsRoot, 'vectors', 'bench-report.v1');
   if (!fs.existsSync(schemaPath)) {
+    const message = 'Initialize the pinned owner with scripts/init-sparse-submodules.sh init';
+    assert.notEqual(process.env.FORCE_SQLITE_VALIDATE_CONTRACTS, '1', message);
+    t.skip(message);
     return;
   }
 
@@ -1028,6 +1031,7 @@ test('Offline schema & golden-vector validation (self-contained + lifecycle-guar
         [path.join(REPO_ROOT, 'tools', 'bench-bridge.mjs'), ...args, '--out-dir', outDir],
         { cwd: REPO_ROOT, encoding: 'utf8' },
       );
+      assert.ifError(r.error);
       assert.equal(r.status, 0, r.stderr);
       const report = JSON.parse(fs.readFileSync(path.join(outDir, 'bench-report.json'), 'utf8'));
       assert.deepEqual(validateDraft7Schema(report, schema, schema), []);
@@ -1038,24 +1042,23 @@ test('Offline schema & golden-vector validation (self-contained + lifecycle-guar
   }
 
   // 2. Validate frozen golden vectors
-  if (fs.existsSync(vectorsRoot)) {
-    for (const file of fs.readdirSync(path.join(vectorsRoot, 'valid')).filter((f) => f.endsWith('.json'))) {
-      const doc = JSON.parse(fs.readFileSync(path.join(vectorsRoot, 'valid', file), 'utf8'));
-      assert.deepEqual(validateDraft7Schema(doc, schema, schema), [], `valid vector failed schema: ${file}`);
-      const reqLive = !['advisory', 'failed'].includes(doc.provenance && doc.provenance.mode);
-      assert.deepEqual(validateReportSemantic(doc, { requireLive: reqLive }), [], `valid vector failed semantic: ${file}`);
-    }
-    for (const file of fs.readdirSync(path.join(vectorsRoot, 'invalid')).filter((f) => f.endsWith('.json'))) {
-      const doc = JSON.parse(fs.readFileSync(path.join(vectorsRoot, 'invalid', file), 'utf8'));
-      const errs = validateDraft7Schema(doc, schema, schema);
-      assert.ok(errs.length > 0, `invalid vector unexpectedly passed schema: ${file}`);
-    }
-    for (const file of fs.readdirSync(path.join(vectorsRoot, 'semantic-invalid')).filter((f) => f.endsWith('.json'))) {
-      const doc = JSON.parse(fs.readFileSync(path.join(vectorsRoot, 'semantic-invalid', file), 'utf8'));
-      assert.deepEqual(validateDraft7Schema(doc, schema, schema), [], `semantic-invalid vector failed schema: ${file}`);
-      const semErrs = validateReportSemantic(doc, { requireLive: true });
-      assert.ok(semErrs.length > 0, `semantic-invalid vector unexpectedly passed semantic check: ${file}`);
-    }
+  assert.ok(fs.existsSync(vectorsRoot), 'The pinned owner vectors are required');
+  for (const file of fs.readdirSync(path.join(vectorsRoot, 'valid')).filter((f) => f.endsWith('.json'))) {
+    const doc = JSON.parse(fs.readFileSync(path.join(vectorsRoot, 'valid', file), 'utf8'));
+    assert.deepEqual(validateDraft7Schema(doc, schema, schema), [], `valid vector failed schema: ${file}`);
+    const reqLive = !['advisory', 'failed'].includes(doc.provenance && doc.provenance.mode);
+    assert.deepEqual(validateReportSemantic(doc, { requireLive: reqLive }), [], `valid vector failed semantic: ${file}`);
+  }
+  for (const file of fs.readdirSync(path.join(vectorsRoot, 'invalid')).filter((f) => f.endsWith('.json'))) {
+    const doc = JSON.parse(fs.readFileSync(path.join(vectorsRoot, 'invalid', file), 'utf8'));
+    const errs = validateDraft7Schema(doc, schema, schema);
+    assert.ok(errs.length > 0, `invalid vector unexpectedly passed schema: ${file}`);
+  }
+  for (const file of fs.readdirSync(path.join(vectorsRoot, 'semantic-invalid')).filter((f) => f.endsWith('.json'))) {
+    const doc = JSON.parse(fs.readFileSync(path.join(vectorsRoot, 'semantic-invalid', file), 'utf8'));
+    assert.deepEqual(validateDraft7Schema(doc, schema, schema), [], `semantic-invalid vector failed schema: ${file}`);
+    const semErrs = validateReportSemantic(doc, { requireLive: true });
+    assert.ok(semErrs.length > 0, `semantic-invalid vector unexpectedly passed semantic check: ${file}`);
   }
 });
 

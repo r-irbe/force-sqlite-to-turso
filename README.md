@@ -103,3 +103,16 @@ node bin/force-sqlite.cjs start    # Launch health-gated background server
 ## License
 
 Apache-2.0
+
+### Benchmark contract checks
+
+Run `scripts/init-sparse-submodules.sh init` to fetch the pinned
+lifecycle-guard benchmark schema and vectors. Then run
+`npm run test:contracts` to check the pin offline, generate simulated
+benchmark reports using the stub backend, and validate the reports
+and owner vectors. These checks use the existing Node test harness.
+
+Use `scripts/init-sparse-submodules.sh audit` to check the checkout.
+Edit shared schemas and vectors in `r-irbe/lifecycle-guard` and use
+`scripts/init-sparse-submodules.sh bump <sha>` to update the manifest
+and Gitlink together.

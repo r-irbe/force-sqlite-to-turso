@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "name": "lifecycle-guard",
+      "path": "vendor/lifecycle-guard",
+      "url": "https://github.com/r-irbe/lifecycle-guard.git",
+      "commit": "b330ffd97e9d2c997273ab92e8d8be65b099dba4",
+      "sparse_paths": [
+        "schemas",
+        "vectors"
+      ],
+      "mode": "cone"
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+[submodule "lifecycle-guard"]
+	path = vendor/lifecycle-guard
+	url = https://github.com/r-irbe/lifecycle-guard.git
